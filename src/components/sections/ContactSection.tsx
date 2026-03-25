@@ -11,7 +11,7 @@ export default function ContactSection() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section id="contact" className="py-20 md:py-28">
+    <section id="contact" className="bg-white py-20 md:py-28">
       <div className="mx-auto max-w-3xl px-6 md:px-8" ref={ref}>
         <SectionHeading title="Contact" subtitle="Let's connect." />
 
@@ -29,7 +29,7 @@ export default function ContactSection() {
                 delay: 0.1 + i * 0.1,
                 ease: [0.25, 0.4, 0.25, 1],
               }}
-              className="group block rounded-xl border border-zinc-200 bg-white px-6 py-5 transition-all duration-200 hover:border-zinc-300 hover:shadow-sm"
+              className="group block rounded-xl border border-zinc-200 bg-zinc-50 px-6 py-5 transition-all duration-200 hover:border-zinc-300 hover:bg-white hover:shadow-md"
             >
               <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                 {channel.label}

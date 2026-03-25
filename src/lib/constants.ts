@@ -95,7 +95,7 @@ export const SOCIAL_LINKS = [
 export const CONTACT_CHANNELS = [
   {
     label: "General inquiries",
-    value: "emk233 [at] miami [dot] edu",
+    value: "emk233@miami.edu",
     href: "mailto:emk233@miami.edu",
   },
   {

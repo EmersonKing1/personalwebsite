@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/Users/emkin/OneDrive/PersonalSite -name * -type f)",
+      "WebFetch(domain:dilzafer.com)",
+      "Bash(npm --version)",
+      "Bash(npx --version)",
+      "mcp__magic__21st_magic_component_inspiration",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --yes)",
+      "Read(//c/Users/emkin/OneDrive/**)",
+      "Bash(npx create-next-app@latest personal-site --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --yes)",
+      "Bash(cp -r personal-site/* \"PersonalSite/\")",
+      "Bash(cp -r personal-site/.* \"PersonalSite/\")",
+      "Bash(rm -rf personal-site)",
+      "Bash(cp \"c:/Users/emkin/OneDrive/personal-site/package.json\" \"c:/Users/emkin/OneDrive/PersonalSite/\")",
+      "Bash(cp \"c:/Users/emkin/OneDrive/personal-site/package-lock.json\" \"c:/Users/emkin/OneDrive/PersonalSite/\")",
+      "Bash(cp \"c:/Users/emkin/OneDrive/personal-site/postcss.config.mjs\" \"c:/Users/emkin/OneDrive/PersonalSite/\")",
+      "Bash(cp \"c:/Users/emkin/OneDrive/personal-site/tsconfig.json\" \"c:/Users/emkin/OneDrive/PersonalSite/\")",
+      "Bash(cp -r \"c:/Users/emkin/OneDrive/personal-site/src\" \"c:/Users/emkin/OneDrive/PersonalSite/\")",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(node -e \"const l = require\\(''lucide-react''\\); const names = Object.keys\\(l\\).filter\\(k => k.toLowerCase\\(\\).includes\\(''github''\\) || k.toLowerCase\\(\\).includes\\(''linkedin''\\) || k.toLowerCase\\(\\).includes\\(''mail''\\)\\); console.log\\(names\\);\")",
+      "Bash(node -e \"const l = require\\(''lucide-react''\\); const names = Object.keys\\(l\\).filter\\(k => k.toLowerCase\\(\\).includes\\(''git''\\) || k.toLowerCase\\(\\).includes\\(''link''\\)\\); console.log\\(names.slice\\(0,30\\)\\);\")",
+      "mcp__magic__21st_magic_component_builder"
+    ]
+  }
+}

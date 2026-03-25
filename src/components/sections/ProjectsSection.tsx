@@ -13,8 +13,17 @@ export default function ProjectsSection() {
   const honorsInView = useInView(honorsRef, { once: true, margin: "-80px" });
 
   return (
-    <section id="projects" className="py-20 md:py-28">
-      <div className="mx-auto max-w-6xl px-6 md:px-8">
+    <section id="projects" className="relative py-20 md:py-28 bg-white">
+      {/* Subtle dot grid background */}
+      <div
+        className="absolute inset-0 opacity-[0.15]"
+        style={{
+          backgroundImage: "radial-gradient(circle, black 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+        }}
+      />
+
+      <div className="relative mx-auto max-w-6xl px-6 md:px-8">
         <SectionHeading title="Projects & Honors" />
 
         {/* Projects */}

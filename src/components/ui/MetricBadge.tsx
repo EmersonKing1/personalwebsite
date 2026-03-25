@@ -18,7 +18,7 @@ export default function MetricBadge({ value, label }: MetricBadgeProps) {
           transition: { duration: 0.5, ease: [0.25, 0.4, 0.25, 1] },
         },
       }}
-      className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm font-medium text-zinc-700"
+      className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm"
     >
       <span>{value}</span>
       {label && <span className="text-zinc-300">·</span>}

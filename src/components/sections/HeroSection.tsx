@@ -67,7 +67,7 @@ export default function HeroSection() {
               transition={{ duration: 0.6, delay: 1.4 }}
               className="mt-8 inline-block text-sm text-zinc-400 transition-colors hover:text-zinc-900"
             >
-              emk233 [at] miami [dot] edu
+              emk233@miami.edu
             </motion.a>
           </div>
 

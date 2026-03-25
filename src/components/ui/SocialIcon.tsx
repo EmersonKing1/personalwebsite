@@ -40,9 +40,10 @@ interface SocialIconProps {
   href: string;
   icon: string;
   label: string;
+  dark?: boolean;
 }
 
-export default function SocialIcon({ href, icon, label }: SocialIconProps) {
+export default function SocialIcon({ href, icon, label, dark }: SocialIconProps) {
   const Icon = ICON_MAP[icon] ?? Mail;
 
   return (
@@ -51,7 +52,11 @@ export default function SocialIcon({ href, icon, label }: SocialIconProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="inline-flex items-center justify-center rounded-full p-2.5 text-zinc-400 transition-all duration-200 hover:bg-zinc-100 hover:text-zinc-900 hover:scale-110"
+      className={`inline-flex items-center justify-center rounded-full p-2.5 transition-all duration-200 hover:scale-110 ${
+        dark
+          ? "text-zinc-500 hover:bg-zinc-800 hover:text-white"
+          : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+      }`}
     >
       <Icon size={20} />
     </a>

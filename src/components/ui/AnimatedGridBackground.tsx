@@ -3,44 +3,52 @@
 import { useEffect, useRef } from "react";
 
 interface Particle {
-  baseX: number;
-  baseY: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
   radius: number;
-  opacity: number;
+  baseRadius: number;
 }
 
 export default function AnimatedGridBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameId = useRef<number | null>(null);
   const particlesRef = useRef<Particle[]>([]);
-  const mouseRef = useRef<{ x: number | null; y: number | null }>({ x: null, y: null });
+  const mouseRef = useRef<{ x: number | null; y: number | null }>({
+    x: null,
+    y: null,
+  });
 
-  const GRID_SPACING = 40;
-  const PARTICLE_RADIUS = 1.5;
-  const BASE_OPACITY = 0.2;
-  const INTERACTION_RADIUS = 150;
-  const INTERACTION_RADIUS_SQ = INTERACTION_RADIUS * INTERACTION_RADIUS;
-  const OPACITY_BOOST = 0.6;
-  const RADIUS_BOOST = 2.5;
+  const PARTICLE_COUNT_FACTOR = 14000;
+  const MAX_PARTICLES = 150;
+  const CONNECT_DISTANCE = 120;
+  const MOUSE_RADIUS = 160;
+  const BASE_SPEED = 0.25;
+  const DOT_GRID_SPACING = 20;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     const createParticles = (width: number, height: number) => {
+      const count = Math.min(
+        MAX_PARTICLES,
+        Math.floor((width * height) / PARTICLE_COUNT_FACTOR)
+      );
       const particles: Particle[] = [];
-      const cols = Math.ceil(width / GRID_SPACING) + 1;
-      const rows = Math.ceil(height / GRID_SPACING) + 1;
-
-      for (let i = 0; i < cols; i++) {
-        for (let j = 0; j < rows; j++) {
-          particles.push({
-            baseX: i * GRID_SPACING,
-            baseY: j * GRID_SPACING,
-            radius: PARTICLE_RADIUS,
-            opacity: BASE_OPACITY,
-          });
-        }
+      for (let i = 0; i < count; i++) {
+        const baseRadius = Math.random() * 1.2 + 0.4;
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * BASE_SPEED * 2,
+          vy: (Math.random() - 0.5) * BASE_SPEED * 2,
+          radius: baseRadius,
+          baseRadius,
+        });
       }
       particlesRef.current = particles;
     };
@@ -54,9 +62,13 @@ export default function AnimatedGridBackground() {
       createParticles(width, height);
     };
 
+    // Track mouse globally so it works even over text/images above the canvas
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      mouseRef.current = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      };
     };
 
     const handleMouseLeave = () => {
@@ -64,92 +76,128 @@ export default function AnimatedGridBackground() {
     };
 
     const animate = () => {
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        animationFrameId.current = requestAnimationFrame(animate);
-        return;
-      }
+      if (!ctx) return;
+      const { width, height } = canvas;
+      ctx.clearRect(0, 0, width, height);
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const particles = particlesRef.current;
+      // Draw static dot grid
+      const cols = Math.ceil(width / DOT_GRID_SPACING) + 1;
+      const rows = Math.ceil(height / DOT_GRID_SPACING) + 1;
       const { x: mx, y: my } = mouseRef.current;
 
-      // Draw grid lines first
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.04)";
-      ctx.lineWidth = 1;
-      const cols = Math.ceil(canvas.width / GRID_SPACING) + 1;
-      const rows = Math.ceil(canvas.height / GRID_SPACING) + 1;
-
       for (let i = 0; i < cols; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * GRID_SPACING, 0);
-        ctx.lineTo(i * GRID_SPACING, canvas.height);
-        ctx.stroke();
-      }
-      for (let j = 0; j < rows; j++) {
-        ctx.beginPath();
-        ctx.moveTo(0, j * GRID_SPACING);
-        ctx.lineTo(canvas.width, j * GRID_SPACING);
-        ctx.stroke();
-      }
+        for (let j = 0; j < rows; j++) {
+          const dotX = i * DOT_GRID_SPACING;
+          const dotY = j * DOT_GRID_SPACING;
+          let dotOpacity = 0.08;
+          let dotRadius = 0.8;
 
-      // Draw particles and connections near mouse
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        let interactionFactor = 0;
-
-        if (mx !== null && my !== null) {
-          const dx = p.baseX - mx;
-          const dy = p.baseY - my;
-          const distSq = dx * dx + dy * dy;
-
-          if (distSq < INTERACTION_RADIUS_SQ) {
-            const dist = Math.sqrt(distSq);
-            interactionFactor = 1 - dist / INTERACTION_RADIUS;
-            interactionFactor = interactionFactor * interactionFactor;
-          }
-        }
-
-        const currentOpacity = Math.min(1, BASE_OPACITY + interactionFactor * OPACITY_BOOST);
-        const currentRadius = p.radius + interactionFactor * RADIUS_BOOST;
-
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(0, 0, 0, ${currentOpacity})`;
-        ctx.arc(p.baseX, p.baseY, currentRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Draw connections to nearby particles when near mouse
-        if (interactionFactor > 0) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const p2 = particles[j];
-            const pdx = p.baseX - p2.baseX;
-            const pdy = p.baseY - p2.baseY;
-            const pdist = Math.sqrt(pdx * pdx + pdy * pdy);
-
-            if (pdist <= GRID_SPACING * 1.5) {
-              let p2Factor = 0;
-              if (mx !== null && my !== null) {
-                const d2x = p2.baseX - mx;
-                const d2y = p2.baseY - my;
-                const d2sq = d2x * d2x + d2y * d2y;
-                if (d2sq < INTERACTION_RADIUS_SQ) {
-                  p2Factor = 1 - Math.sqrt(d2sq) / INTERACTION_RADIUS;
-                  p2Factor = p2Factor * p2Factor;
-                }
-              }
-
-              const maxFactor = Math.max(interactionFactor, p2Factor);
-              if (maxFactor > 0.05) {
-                ctx.beginPath();
-                ctx.strokeStyle = `rgba(0, 0, 0, ${0.03 + maxFactor * 0.25})`;
-                ctx.lineWidth = 1;
-                ctx.moveTo(p.baseX, p.baseY);
-                ctx.lineTo(p2.baseX, p2.baseY);
-                ctx.stroke();
-              }
+          // Brighten dots near mouse
+          if (mx !== null && my !== null) {
+            const dx = dotX - mx;
+            const dy = dotY - my;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < MOUSE_RADIUS) {
+              const factor = (MOUSE_RADIUS - dist) / MOUSE_RADIUS;
+              dotOpacity += factor * 0.2;
+              dotRadius += factor * 0.6;
             }
           }
+
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(0, 0, 0, ${dotOpacity})`;
+          ctx.arc(dotX, dotY, dotRadius, 0, Math.PI * 2);
+          ctx.fill();
         }
+      }
+
+      const particles = particlesRef.current;
+
+      // Update particle positions
+      for (const p of particles) {
+        if (mx !== null && my !== null) {
+          const dx = mx - p.x;
+          const dy = my - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MOUSE_RADIUS) {
+            const force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS;
+            p.vx += (dx / dist) * force * 0.015;
+            p.vy += (dy / dist) * force * 0.015;
+            p.radius = p.baseRadius + force * 1.5;
+          } else {
+            p.radius += (p.baseRadius - p.radius) * 0.05;
+          }
+        } else {
+          p.radius += (p.baseRadius - p.radius) * 0.05;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.995;
+        p.vy *= 0.995;
+
+        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+        if (speed < BASE_SPEED * 0.3) {
+          p.vx += (Math.random() - 0.5) * 0.04;
+          p.vy += (Math.random() - 0.5) * 0.04;
+        }
+
+        if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); }
+        if (p.x > width) { p.x = width; p.vx = -Math.abs(p.vx); }
+        if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy); }
+        if (p.y > height) { p.y = height; p.vy = -Math.abs(p.vy); }
+      }
+
+      // Draw connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < CONNECT_DISTANCE) {
+            let opacity = (1 - dist / CONNECT_DISTANCE) * 0.08;
+
+            if (mx !== null && my !== null) {
+              const midX = (particles[i].x + particles[j].x) / 2;
+              const midY = (particles[i].y + particles[j].y) / 2;
+              const mouseDist = Math.sqrt(
+                (midX - mx) ** 2 + (midY - my) ** 2
+              );
+              if (mouseDist < MOUSE_RADIUS) {
+                const mouseFactor =
+                  (MOUSE_RADIUS - mouseDist) / MOUSE_RADIUS;
+                opacity += mouseFactor * 0.15;
+              }
+            }
+
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 0, 0, ${opacity})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw particles
+      for (const p of particles) {
+        let opacity = 0.2;
+
+        if (mx !== null && my !== null) {
+          const dx = p.x - mx;
+          const dy = p.y - my;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MOUSE_RADIUS) {
+            opacity += ((MOUSE_RADIUS - dist) / MOUSE_RADIUS) * 0.4;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(0, 0, 0, ${opacity})`;
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       animationFrameId.current = requestAnimationFrame(animate);
@@ -157,16 +205,16 @@ export default function AnimatedGridBackground() {
 
     handleResize();
     window.addEventListener("resize", handleResize);
-    canvas.addEventListener("mousemove", handleMouseMove as EventListener);
-    canvas.addEventListener("mouseleave", handleMouseLeave);
-    // Also listen on window for mouse moves (since canvas has pointer-events: auto)
+    window.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseleave", handleMouseLeave);
     animationFrameId.current = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      canvas.removeEventListener("mousemove", handleMouseMove as EventListener);
-      canvas.removeEventListener("mouseleave", handleMouseLeave);
-      if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      if (animationFrameId.current)
+        cancelAnimationFrame(animationFrameId.current);
     };
   }, []);
 
@@ -174,8 +222,7 @@ export default function AnimatedGridBackground() {
     <>
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full"
-        style={{ pointerEvents: "auto" }}
+        className="absolute inset-0 w-full h-full pointer-events-none"
       />
       {/* Fade to white at bottom */}
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-white pointer-events-none" />

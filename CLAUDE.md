@@ -17,11 +17,11 @@ A personal portfolio website for Emerson King, styled after dilzafer.com's minim
 - **Font**: Space Grotesk (via `next/font/google`, variable `--font-space-grotesk`)
 - **Spacing**: `max-w-6xl` centered, `py-20 md:py-28` sections, `px-6 md:px-8`
 - **Style**: Minimalist, typography-driven, content-focused — inspired by dilzafer.com
-- **Alternating section backgrounds**: White and `bg-zinc-50`
+- **Section backgrounds**: White (hero, projects), `bg-zinc-50` (about), `bg-zinc-950` dark (experience, contact, footer)
 
 ## Site Structure (single page, anchor nav)
 1. **Navbar** — sticky, backdrop blur, transparent-to-white on scroll, mobile hamburger with AnimatePresence
-2. **Hero** — animated letter-by-letter name reveal, subtitle, bio, metric badges, profile image placeholder, interactive dot grid background (canvas-based, mouse-reactive)
+2. **Hero** — animated letter-by-letter name reveal, subtitle, bio, metric badges, profile image placeholder, flowing particle network + dot grid background (canvas-based, continuous animation + mouse-reactive)
 3. **Experience** — infinite-scroll carousel (desktop: continuous rAF via `useAnimationFrame`, mobile: snap with dots)
 4. **Projects & Honors** — project cards with external links, honors bullet list
 5. **About** — narrative paragraph with highlighted key terms (bold zinc-900, no color)
@@ -31,7 +31,7 @@ A personal portfolio website for Emerson King, styled after dilzafer.com's minim
 ## Key Components
 
 ### `src/components/ui/AnimatedGridBackground.tsx`
-Canvas-based interactive dot grid for hero section. Dots on a grid brighten, grow, and draw connecting lines when mouse hovers near them. Fades to white at bottom. This is the signature visual effect.
+Canvas-based animated background for hero section. Combines a subtle static dot grid with flowing particles that drift continuously and connect with lines. Mouse proximity causes particle attraction, brighter dots/connections. Fades to white at bottom. This is the signature visual effect.
 
 ### `src/components/ui/AnimatedText.tsx`
 Letter-by-letter text reveal using Framer Motion. Each character animates from blur(12px) + translateY(40%) + opacity(0). Uses `useInView` for scroll triggering.

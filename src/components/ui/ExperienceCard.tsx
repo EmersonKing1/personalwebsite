@@ -17,7 +17,7 @@ export default function ExperienceCard({
   tags,
 }: ExperienceCardProps) {
   return (
-    <article className="w-full rounded-xl border border-zinc-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-md hover:border-zinc-300">
+    <article className="w-full rounded-xl border border-zinc-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-zinc-300 hover:shadow-md">
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-zinc-900">{role}</h3>
         <p className="mt-1 text-sm text-zinc-600">{organization}</p>
